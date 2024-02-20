@@ -1,3 +1,42 @@
+## build.gradle
+``` java
+bootJar {
+    archiveFileName = 'MSA_REF_BIZ_ORDER.jar'
+}
+configurations {
+    all {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+    }
+}
+dependencies {
+
+    //Spring MVC
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    //JPA
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+
+    //h2db
+    runtimeOnly 'com.h2database:h2:2.2.224'
+
+    //lombok
+    implementation 'org.projectlombok:lombok:1.18.26'
+    annotationProcessor 'org.projectlombok:lombok:1.18.26'
+
+    //logging
+    implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+
+    //swagger
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.1.0'
+    implementation 'org.hibernate.validator:hibernate-validator:8.0.0.Final'
+
+    /** ================ 1 Authentication Adapter ================ */
+    //Authentication
+    implementation project(':MSA_REF_AUTH')
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+}
+```
+
 ## application.yml
 ``` java 
 server:
@@ -125,4 +164,32 @@ public class AuthenticationAdapterConfig {
     }
 }
 
+```
+
+## OpenApiConfig
+``` java
+package com.samsungsds.msa.biz.order.application.adapter;
+
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeIn;
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
+
+@OpenAPIDefinition(
+        info = @Info(
+                title = "OpenApi Specification - MSA ORDER Service"
+                ,description = "OpenApi Description for MSA Order Service"
+                , version = "1.0")
+                , security = {@SecurityRequirement(name = "bearerAuth")})
+@SecurityScheme(
+        name = "bearerAuth"
+        , description = "JWT Auth Access Token"
+        , scheme = "bearer"
+        , type = SecuritySchemeType.HTTP
+        , bearerFormat = "JWT"
+        , in = SecuritySchemeIn.HEADER)
+public class OpenApiConfig {
+}
 ```
